@@ -11,49 +11,77 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
 
+  const loginViaServer = async () => {
+    const res = await fetch('/auth/callback', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    })
+    let result: any = {}
+    try { result = await res.json() } catch {}
+    return { ok: res.ok, error: result?.error as string | undefined }
+  }
+
   const handleAuth = async () => {
-      if (loading) return
-      setLoading(true)
-      try {
-        if (isLogin) {
-          const res = await fetch('/auth/callback', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email, password })
-          })
-          const result = await res.json()
-          if (!res.ok) {
-            alert(result.error || 'Login failed')
-          } else {
-            window.location.href = '/'
+    if (loading) return
+    if (!email || !password) {
+      alert("Please enter your email and password.")
+      return
+    }
+    setLoading(true)
+    try {
+      if (isLogin) {
+        const { ok, error } = await loginViaServer()
+        if (!ok) alert(error || 'Login failed')
+        else window.location.href = '/'
+      } else {
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            data: { full_name: fullName }
+          }
+        })
+
+        if (error) {
+          alert(error.message)
+        } else if (data.user && data.user.identities && data.user.identities.length === 0) {
+          // email already registered
+          alert("An account with this email already exists. Please log in.")
+          setIsLogin(true)
+        } else if (data.session) {
+          // confirmation is off: reuse the login path so the server sets the session cookie
+          const { ok } = await loginViaServer()
+          if (ok) window.location.href = '/'
+          else {
+            alert("Account created! Please log in.")
+            setIsLogin(true)
           }
         } else {
-          const { error } = await supabase.auth.signUp({
-            email,
-            password,
-            options: {
-              data: { full_name: fullName }
-            }
-          })
-          if (error) alert(error.message)
-          else alert("Check your email to confirm your account!")
+          alert("Check your email to confirm your account!")
         }
-      } finally {
-        setLoading(false)
       }
+    } catch (e) {
+      alert("Something went wrong. Please try again.")
+    } finally {
+      setLoading(false)
     }
+  }
 
   return (
-    <div style={{
-      minHeight: "100vh",
-      backgroundColor: "#0d0d14",
-      display: "flex",
-      flexDirection: "column",
-      alignItems: "center",
-      justifyContent: "center",
-      fontFamily: "'Plus Jakarta Sans', sans-serif",
-      padding: "2rem"
-    }}>
+    <div
+      onKeyDown={(e) => { if (e.key === "Enter") handleAuth() }}
+      style={{
+        minHeight: "100vh",
+        backgroundColor: "#0d0d14",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        fontFamily: "'Plus Jakarta Sans', sans-serif",
+        padding: "2rem"
+      }}
+    >
 
       {/* Logo + branding */}
       <div style={{ textAlign: "center", marginBottom: "2rem" }}>
