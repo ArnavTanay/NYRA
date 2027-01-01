@@ -1,0 +1,13 @@
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Manrope:wght@500;700&display=swap");
+.lg{--bg:#fff;--ink:#121214;--soft:#68686f;--line:#e8e8e8;--acc:#ff4d1c;position:relative;min-height:100dvh;display:grid;place-items:center;padding:24px;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif}
+:root[data-theme="dark"] .lg{--bg:#101012;--ink:#f5f5f3;--soft:#a2a2aa;--line:#2b2b30}
+.lg canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;color:var(--ink)}
+.lg form{position:relative;width:min(380px,100%);display:flex;flex-direction:column;gap:12px;padding:28px;border:1px solid var(--line);border-radius:22px;background:var(--bg)}
+.lg h1{font:700 40px/1 Outfit,sans-serif}
+.lg p{color:var(--soft)}
+.lg input{width:100%;font-size:16px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:transparent;color:var(--ink)}
+.lg input:focus{outline:2px solid var(--acc);border-color:transparent}
+.lg .go{padding:12px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer}
+.lg .go:disabled{opacity:.5}
+.lg .link{color:var(--ink);text-decoration:underline;cursor:pointer}
+.lg .msg{color:var(--acc);font-size:14px}

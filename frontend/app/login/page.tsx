@@ -1,7 +1,8 @@
 "use client"
 
 import { supabase } from "@/lib/supabaseClient"
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
+import "./login.css"
 
 export default function LoginPage() {
   const [isLogin, setIsLogin] = useState(true)
@@ -10,6 +11,68 @@ export default function LoginPage() {
   const [fullName, setFullName] = useState("")
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
+
+  const [msg, setMsg] = useState("")
+  const canvas = useRef<HTMLCanvasElement>(null)
+
+  useEffect(() => {
+    try { document.documentElement.dataset.theme = JSON.parse(localStorage.getItem('nyra-theme') || '"light"') } catch {}
+    const c = canvas.current!
+    const g = c.getContext('2d')!
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const mouse = { x: -999, y: -999 }
+    let w = 0, h = 0, frame = 0
+    const dots = Array.from({ length: 16 }, (_, i) => ({
+      x: Math.random(), y: Math.random(), r: 3 + (i % 4) * 2,
+      vx: (Math.random() - 0.5) * 0.5, vy: (Math.random() - 0.5) * 0.5, px: 0, py: 0,
+    }))
+    const size = () => {
+      const k = devicePixelRatio || 1
+      w = innerWidth; h = innerHeight
+      c.width = w * k; c.height = h * k
+      g.setTransform(k, 0, 0, k, 0, 0)
+      dots.forEach(d => { d.px = d.x * w; d.py = d.y * h })
+      if (still) draw()
+    }
+    const draw = () => {
+      g.clearRect(0, 0, w, h)
+      const ink = getComputedStyle(c).color
+      g.fillStyle = ink; g.strokeStyle = ink
+      dots.forEach(d => {
+        if (!still) {
+          const dx = d.px - mouse.x, dy = d.py - mouse.y, far = Math.hypot(dx, dy) || 1
+          const push = far < 110 ? (110 - far) / 30 : 0
+          d.px = (d.px + d.vx + (dx / far) * push + w) % w
+          d.py = (d.py + d.vy + (dy / far) * push + h) % h
+        }
+        const near = Math.hypot(d.px - mouse.x, d.py - mouse.y)
+        if (near < 190) {
+          g.globalAlpha = (1 - near / 190) * 0.5
+          g.beginPath(); g.moveTo(mouse.x, mouse.y); g.lineTo(d.px, d.py); g.stroke()
+        }
+        g.globalAlpha = 0.75
+        g.beginPath(); g.arc(d.px, d.py, d.r, 0, Math.PI * 2); g.fill()
+      })
+      if (!still) frame = requestAnimationFrame(draw)
+    }
+    const move = (e: PointerEvent) => { mouse.x = e.clientX; mouse.y = e.clientY }
+    const leave = () => { mouse.x = mouse.y = -999 }
+    size()
+    if (!still) draw()
+    addEventListener('resize', size)
+    addEventListener('pointermove', move)
+    addEventListener('pointerdown', move)
+    addEventListener('pointerup', leave)
+    document.documentElement.addEventListener('pointerleave', leave)
+    return () => {
+      cancelAnimationFrame(frame)
+      removeEventListener('resize', size)
+      removeEventListener('pointermove', move)
+      removeEventListener('pointerdown', move)
+      removeEventListener('pointerup', leave)
+      document.documentElement.removeEventListener('pointerleave', leave)
+    }
+  }, [])
 
   const loginViaServer = async () => {
     const res = await fetch('/auth/callback', {
@@ -25,14 +88,15 @@ export default function LoginPage() {
   const handleAuth = async () => {
     if (loading) return
     if (!email || !password) {
-      alert("Please enter your email and password.")
+      setMsg("Please enter your email and password.")
       return
     }
+    setMsg("")
     setLoading(true)
     try {
       if (isLogin) {
         const { ok, error } = await loginViaServer()
-        if (!ok) alert(error || 'Login failed')
+        if (!ok) setMsg(error || 'Login failed')
         else window.location.href = '/'
       } else {
         const { data, error } = await supabase.auth.signUp({
@@ -44,165 +108,47 @@ export default function LoginPage() {
         })
 
         if (error) {
-          alert(error.message)
+          setMsg(error.message)
         } else if (data.user && data.user.identities && data.user.identities.length === 0) {
           // email already registered
-          alert("An account with this email already exists. Please log in.")
+          setMsg("An account with this email already exists. Please log in.")
           setIsLogin(true)
         } else if (data.session) {
           // confirmation is off: reuse the login path so the server sets the session cookie
           const { ok } = await loginViaServer()
           if (ok) window.location.href = '/'
           else {
-            alert("Account created! Please log in.")
+            setMsg("Account created! Please log in.")
             setIsLogin(true)
           }
         } else {
-          alert("Check your email to confirm your account!")
+          setMsg("Check your email to confirm your account!")
         }
       }
     } catch (e) {
-      alert("Something went wrong. Please try again.")
+      setMsg("Something went wrong. Please try again.")
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <div
-      onKeyDown={(e) => { if (e.key === "Enter") handleAuth() }}
-      style={{
-        minHeight: "100vh",
-        backgroundColor: "var(--bg)",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        fontFamily: "Figtree, sans-serif",
-        padding: "2rem"
-      }}
-    >
-
-      {/* Logo + branding */}
-      <div style={{ textAlign: "center", marginBottom: "2rem" }}>
-        <div style={{
-          width: "80px", height: "80px", borderRadius: "50%",
-          border: "1px solid var(--line)", backgroundColor: "var(--bg)",
-          display: "flex", alignItems: "center", justifyContent: "center",
-          margin: "0 auto 1rem", fontSize: "2rem"
-        }}>✦</div>
-        <h1 style={{ color: "var(--accent)", fontSize: "2rem", fontWeight: "700", margin: "0 0 0.25rem" }}>NYRA</h1>
-        <p style={{ color: "var(--muted)", fontSize: "0.85rem", margin: 0 }}>NYRA remembers so you don't have to. 🤍</p>
-      </div>
-
-      {/* Card */}
-      <div style={{
-        backgroundColor: "var(--card)",
-        border: "1px solid var(--line)",
-        borderRadius: "16px",
-        padding: "2rem",
-        width: "100%",
-        maxWidth: "420px"
-      }}>
-        <h2 style={{ color: "var(--text)", fontSize: "1.4rem", fontWeight: "600", margin: "0 0 0.5rem", textAlign: "center" }}>
-          {isLogin ? "Welcome back" : "Create account"}
-        </h2>
-        <p style={{ color: "var(--muted)", fontSize: "0.9rem", textAlign: "center", margin: "0 0 1.75rem" }}>
-          {isLogin ? "Log in to continue your journey" : "Start your journey with NYRA"}
+    <main className="lg">
+      <canvas ref={canvas} aria-hidden />
+      <form onSubmit={e => { e.preventDefault(); handleAuth() }}>
+        <h1>NYRA</h1>
+        <p>{isLogin ? "Welcome back. Your thoughts are where you left them." : "Make room for your thoughts."}</p>
+        {!isLogin && <input value={fullName} onChange={e => setFullName(e.target.value)} placeholder="Your name" aria-label="Your name" autoComplete="name" />}
+        <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="Email" aria-label="Email" autoComplete="email" />
+        <input type={showPassword ? "text" : "password"} value={password} onChange={e => setPassword(e.target.value)} placeholder="Password" aria-label="Password" autoComplete={isLogin ? "current-password" : "new-password"} />
+        <button type="button" className="link" onClick={() => setShowPassword(!showPassword)}>{showPassword ? "Hide password" : "Show password"}</button>
+        {msg && <p className="msg" role="alert">{msg}</p>}
+        <button className="go" disabled={loading}>{loading ? "One moment…" : isLogin ? "Log in" : "Create account"}</button>
+        <p>
+          {isLogin ? "New here? " : "Have an account? "}
+          <button type="button" className="link" disabled={loading} onClick={() => { setIsLogin(!isLogin); setMsg("") }}>{isLogin ? "Sign up" : "Log in"}</button>
         </p>
-
-        {/* Full name — signup only */}
-        {!isLogin && (
-          <div style={{ position: "relative", marginBottom: "1rem" }}>
-            <span style={{ position: "absolute", left: "14px", top: "50%", transform: "translateY(-50%)", color: "var(--muted)", fontSize: "1rem" }}>👤</span>
-            <input
-              type="text"
-              placeholder="Full name"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              disabled={loading}
-              style={{
-                width: "100%", padding: "0.85rem 1rem 0.85rem 2.75rem",
-                backgroundColor: "var(--bg)", border: "1px solid var(--line)",
-                borderRadius: "10px", color: "var(--text)", fontSize: "0.95rem",
-                outline: "none", boxSizing: "border-box"
-              }}
-            />
-          </div>
-        )}
-
-        {/* Email */}
-        <div style={{ position: "relative", marginBottom: "1rem" }}>
-          <span style={{ position: "absolute", left: "14px", top: "50%", transform: "translateY(-50%)", color: "var(--muted)", fontSize: "1rem" }}>✉</span>
-          <input
-            type="email"
-            placeholder="Email address"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            disabled={loading}
-            style={{
-              width: "100%", padding: "0.85rem 1rem 0.85rem 2.75rem",
-              backgroundColor: "var(--bg)", border: "1px solid var(--line)",
-              borderRadius: "10px", color: "var(--text)", fontSize: "0.95rem",
-              outline: "none", boxSizing: "border-box"
-            }}
-          />
-        </div>
-
-        {/* Password */}
-        <div style={{ position: "relative", marginBottom: "1.5rem" }}>
-          <span style={{ position: "absolute", left: "14px", top: "50%", transform: "translateY(-50%)", color: "var(--muted)", fontSize: "1rem" }}>🔒</span>
-          <input
-            type={showPassword ? "text" : "password"}
-            placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            disabled={loading}
-            style={{
-              width: "100%", padding: "0.85rem 3rem 0.85rem 2.75rem",
-              backgroundColor: "var(--bg)", border: "1px solid var(--line)",
-              borderRadius: "10px", color: "var(--text)", fontSize: "0.95rem",
-              outline: "none", boxSizing: "border-box"
-            }}
-          />
-          <button
-            onClick={() => setShowPassword(!showPassword)}
-            type="button"
-            style={{
-              position: "absolute", right: "14px", top: "50%", transform: "translateY(-50%)",
-              background: "none", border: "none", color: "var(--muted)", cursor: "pointer", fontSize: "1rem"
-            }}
-          >{showPassword ? "🙈" : "👁"}</button>
-        </div>
-
-        {/* Submit */}
-        <button
-          type="button"
-          onClick={handleAuth}
-          disabled={loading}
-          style={{
-            width: "100%", padding: "0.9rem",
-            backgroundColor: loading ? "var(--accent)" : "var(--accent)",
-            border: "none",
-            borderRadius: "10px", color: "var(--text)",
-            fontSize: "1rem", fontWeight: "600",
-            cursor: loading ? "not-allowed" : "pointer"
-          }}
-        >
-          {loading ? "Loading..." : (isLogin ? "Log in" : "Sign up")}
-        </button>
-
-        {/* Toggle */}
-        <p style={{ textAlign: "center", marginTop: "1.5rem", color: "var(--muted)", fontSize: "0.9rem" }}>
-          {isLogin ? "Don't have an account? " : "Already have an account? "}
-          <span
-            onClick={() => !loading && setIsLogin(!isLogin)}
-            style={{ color: "var(--accent)", cursor: loading ? "default" : "pointer", fontWeight: "500" }}
-          >
-            {isLogin ? "Sign up" : "Log in"}
-          </span>
-        </p>
-      </div>
-    </div>
+      </form>
+    </main>
   )
 }
