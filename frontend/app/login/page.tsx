@@ -78,7 +78,7 @@ export default function LoginPage() {
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
-        fontFamily: "var(--font-geist-sans), sans-serif",
+        fontFamily: "Figtree, sans-serif",
         padding: "2rem"
       }}
     >
