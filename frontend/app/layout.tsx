@@ -4,6 +4,8 @@ import "./globals.css";
 export const viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" as const };
 
 export const metadata: Metadata = {
+  manifest: "/manifest.webmanifest",
+  icons: { apple: "/apple-touch-icon.png" },
   title: "NYRA",
   description: "An AI companion that remembers you",
 };
