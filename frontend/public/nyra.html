@@ -226,7 +226,7 @@ function render(){
    const a = el('div', 'acts'), add = (label, fn) => { const b = el('button', '', label); b.onclick = () => fn(b); a.append(b); };
    add('Copy', b => navigator.clipboard?.writeText(m.content).then(() => b.textContent = 'Copied'));
    add('Save', b => { keep(m.content); b.textContent = 'Saved'; });
-   if (i === current.messages.length - 1 && !busy.has(current)) add('Regenerate', () => { const c = current; c.messages.pop(); reply(c); });
+   if (i === current.messages.length - 1 && !busy.has(current)) add('Regenerate', () => { const c = current; const gone = c.messages.pop(); c.messages.noSave = !gone.content.startsWith('I couldn’t reach the server'); reply(c); });
    d.append(a);
   }
   t.append(d);
@@ -496,7 +496,14 @@ const api = async (path, init = {}) => {
  if (!r.ok) throw new Error('Request failed');
  return r.json();
 };
-askNyra = async messages => (await api('/chat', {method: 'POST', body: JSON.stringify({messages: messages.slice(-20).map(({role, content}) => ({role, content}))})})).response;
+askNyra = async messages => {
+ const clean = messages.filter(m => !m.content.startsWith('I couldn’t reach the server'));
+ const last = clean[clean.length - 1].content;
+ const save = !messages.noSave && !all('.quick button').some(b => b.textContent === last);
+ delete messages.noSave;
+ const body = {save, messages: clean.slice(-20).map(({role, content}) => ({role, content}))};
+ return (await api('/chat', {method: 'POST', body: JSON.stringify(body)})).response;
+};
 
 const clearLocal = () => Object.keys(localStorage).filter(k => k.startsWith('nyra-') && k !== 'nyra-user').forEach(k => localStorage.removeItem(k));
 session().then(s => {

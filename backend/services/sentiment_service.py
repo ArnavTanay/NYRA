@@ -8,11 +8,14 @@ client = Groq(api_key=os.getenv("GROQ_API_KEY"))
 
 def classify_emotion(user_message: str) -> str:
     response = client.chat.completions.create(
-        model="openai/gpt-oss-120b",
+        model="openai/gpt-oss-20b",
+        reasoning_effort="low",
+        timeout=8,
         messages=[
             {"role": "system", "content": """You are an emotion classifier. 
             Given a message, return exactly one word from this list: 
-            Joy, Sadness, Fear, Anger, Loneliness, Numbness. 
+            Joy, Sadness, Fear, Anger, Loneliness, Numbness, Neutral. 
+            Use Neutral for ordinary messages with no clear emotion.
             Return nothing else.
             """},
             {"role": "user", "content": user_message}

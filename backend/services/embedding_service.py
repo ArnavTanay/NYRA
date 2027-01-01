@@ -11,6 +11,8 @@ def get_embedding(text: str) -> list:
     response = requests.post(
         "https://router.huggingface.co/hf-inference/models/sentence-transformers/all-MiniLM-L6-v2/pipeline/feature-extraction",
         headers=headers,
-        json={"inputs": text}
+        json={"inputs": text},
+        timeout=15
     )
+    response.raise_for_status()
     return response.json()
