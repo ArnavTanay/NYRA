@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NYRA</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Manrope:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--bg2:#f5f5f5;--ink:#121214;--soft:#68686f;--line:#e8e8e8;--acc:#ff4d1c;--r:14px;--ease:.3s cubic-bezier(.2,.8,.2,1)}
+:root[data-theme=dark]{--bg:#101012;--bg2:#1a1a1e;--ink:#f5f5f3;--soft:#a2a2aa;--line:#2b2b30;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:500 15px/1.7 Manrope,system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;padding-left:108px}
+button,input,textarea,select{font:inherit;color:inherit;background:none;border:0}button,select{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+::selection{background:var(--acc);color:#fff}
+[hidden]{display:none!important}
+h1,h2{font-family:Outfit,sans-serif;font-weight:600;letter-spacing:-.035em;line-height:1.04}
+h1{font-size:clamp(44px,6.4vw,92px)}h2{font-size:26px;margin-bottom:16px}
+h1 em{font-style:normal;position:relative;white-space:nowrap}
+h1 em::after{content:'';position:absolute;left:.04em;right:.2em;bottom:-.06em;height:.09em;border-radius:9px;background:var(--acc);transform-origin:left;animation:draw .9s .3s both cubic-bezier(.2,.8,.2,1)}
+@keyframes draw{from{scale:0 1}}
+p.soft,small{color:var(--soft)}
+nav{position:fixed;inset:0 auto 0 0;width:108px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:4px;padding:24px 12px}
+nav b{font:700 24px Outfit;letter-spacing:-.04em;margin:0 0 auto 8px}
+nav b::after{content:'';display:inline-block;width:7px;height:7px;margin-left:3px;border-radius:50%;background:var(--acc)}
+nav button{position:relative;text-align:left;font-size:12px;color:var(--soft);padding:9px 8px;border-radius:10px;transition:var(--ease)}
+nav button:hover{color:var(--ink);translate:3px 0}
+nav button[aria-current=true]{color:var(--bg);background:var(--ink)}
+nav .last{margin-top:auto}
+.view{max-width:1160px;margin:0 auto;padding:56px 48px;animation:in .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes in{from{opacity:0;translate:0 18px;clip-path:inset(0 0 12% 0)}}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;align-items:center;min-height:76vh}
+.hero p:not(#greet){margin:28px 0 32px;max-width:36ch;font-size:17px;color:var(--soft)}
+.btn{display:inline-block;border:1px solid var(--line);border-radius:var(--r);padding:11px 20px;margin:0 8px 8px 0;transition:var(--ease)}
+.btn:hover{border-color:var(--ink);translate:0 -3px;box-shadow:0 4px 0 var(--ink)}
+.btn:active{translate:0;box-shadow:none}
+.btn.main{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn.main:hover{box-shadow:0 4px 0 var(--acc)}
+#stage{height:min(580px,70vh);cursor:pointer;touch-action:pan-y}#stage canvas{display:block}
+.fallback{width:60%;aspect-ratio:1;margin:auto;border-radius:50%;background:repeating-radial-gradient(var(--bg) 0 12px,var(--ink) 13px 14px)}
+#moods{gap:0;border-block:1px solid var(--line);margin:0 0 16px}
+#moods .btn{flex:1;min-width:88px;margin:0;border:0;border-radius:0;padding:18px 6px;box-shadow:none;translate:none}
+#moods .btn::before{content:'';display:block;width:16px;height:16px;margin:0 auto 8px;border:2px solid;border-radius:50%;transition:var(--ease)}
+#moods .btn:hover::before{border-radius:3px;rotate:45deg;color:var(--acc)}
+#moods .main{background:var(--ink)}#moods .main::before{background:var(--acc);border-color:var(--acc)}
+.below{display:grid;grid-template-columns:1.2fr .8fr;gap:64px;align-items:start;margin-top:48px}
+#recent{counter-reset:n}
+.line{display:block;width:100%;text-align:left;padding:14px 0;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:var(--ease)}
+.line:hover{padding-left:10px;border-color:var(--ink)}
+#recent .line::before{counter-increment:n;content:'0' counter(n);color:var(--soft);margin-right:18px;font-size:12px}
+#daily{font:500 28px/1.25 Outfit;letter-spacing:-.02em;background:var(--ink);color:var(--bg);padding:28px;border:0;border-radius:4px 48px 4px 4px}
+#daily::after{content:' ↗';color:var(--acc)}
+#daily:hover{padding-left:34px}
+#chat{display:grid;grid-template-columns:210px minmax(0,1fr);gap:48px;height:100vh;height:100dvh;padding-block:28px}
+#history{overflow-y:auto}.talk{display:flex;flex-direction:column;min-height:0;max-width:720px}
+#thread{flex:1;overflow-y:auto;padding-right:8px}
+#thread>h1{font-size:clamp(40px,5vw,68px);margin-top:18vh}
+.msg{margin-bottom:40px;white-space:pre-wrap;overflow-wrap:anywhere;animation:rise .35s both}
+@keyframes rise{from{opacity:0;translate:0 8px}}
+.msg.user{margin-left:18%;text-align:right;font:500 24px/1.4 Outfit;letter-spacing:-.015em}
+.msg.assistant{position:relative;padding-left:34px;font-size:16px}
+.msg.assistant::before{content:'✳';position:absolute;left:0;color:var(--acc);font-size:20px}
+.acts button{font-size:12px;color:var(--soft);margin:10px 16px 0 0}.acts button:hover{color:var(--ink);text-decoration:underline var(--acc) 2px}
+.dots::after{content:'thinking';color:var(--soft);animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.3}}
+.quick{display:flex;gap:18px;overflow-x:auto;padding:10px 4px}
+.quick button{font-size:13px;color:var(--soft);white-space:nowrap}.quick button:hover{color:var(--ink)}
+.composer{display:flex;align-items:flex-end;gap:10px;border:1.5px solid var(--ink);border-radius:var(--r);padding:8px 8px 8px 18px;transition:var(--ease)}
+.composer:focus-within{box-shadow:6px 6px 0 var(--acc)}
+.composer textarea{flex:1;resize:none;outline:0;padding:8px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+select,.field{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px}
+.note{display:block;width:100%;border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:14px}
+#journal{max-width:820px}
+#entry{margin-top:28px;font:400 20px/36px Outfit;border:0;border-left:3px solid var(--acc);border-radius:0;padding:0 22px;resize:vertical;outline:0;background:repeating-linear-gradient(transparent 0 35px,var(--line) 35px 36px);background-attachment:local}
+#entries .note{border-width:1px 0 0;border-radius:0;padding:22px 0}
+#notes{columns:260px;column-gap:14px;margin-top:28px}
+#notes .note{break-inside:avoid;background:var(--bg2);border:0;transition:var(--ease)}
+#notes .note:nth-child(even){border-radius:40px var(--r) var(--r)}
+#notes .note:hover{rotate:-1deg;translate:0 -4px}
+#play h2{display:flex;align-items:center;gap:12px}
+#play h2::before{content:'';width:20px;height:20px;background:var(--acc);border-radius:50%}
+#play h2:nth-of-type(2)::before{border-radius:3px;rotate:45deg}
+#play h2:nth-of-type(3)::before{border-radius:50% 0}
+#cards{display:grid;grid-template-columns:repeat(4,72px);gap:10px;margin:16px 0}
+#cards button{height:92px;border-radius:var(--r);background:var(--ink);color:var(--bg);font-size:28px;transition:var(--ease)}
+#cards button:not(.up)::after{content:'✳';color:var(--acc)}
+#cards button:hover{rotate:-4deg;translate:0 -4px}
+#cards button.up{rotate:y 180deg;background:var(--bg2)}#cards button.up span{display:block;rotate:y 180deg}
+.pad{height:220px;width:100%;border-radius:110px;border:1.5px solid var(--ink);font:600 30px Outfit;touch-action:manipulation;transition:background .1s}
+.pad.go{background:var(--acc);border-color:var(--acc);color:#fff}
+#garden{width:100%;height:380px;border-radius:var(--r);background:var(--bg2);touch-action:none;display:block}
+dialog{margin:auto;background:var(--bg);color:var(--ink);border:1.5px solid var(--ink);border-radius:var(--r);box-shadow:10px 10px 0 var(--acc);padding:28px;width:min(390px,90vw)}
+dialog::backdrop{background:#0006}
+@media(max-width:760px){
+ body{padding:0 0 70px}
+ nav{inset:auto 0 0;width:auto;flex-direction:row;justify-content:space-between;padding:8px 4px;background:var(--bg);border:0;border-top:1px solid var(--line);z-index:5}
+ nav b{display:none}nav .last{margin:0}nav button{font-size:11px;padding:8px 5px}nav button:hover{translate:none}
+ .view{padding:32px 20px}.hero,.below{grid-template-columns:minmax(0,1fr)}.below{gap:32px}#stage{height:340px}
+ #moods .btn{min-width:25%}
+ .msg.user{margin-left:8%;font-size:20px}
+ #chat{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:12px;height:calc(100dvh - 70px)}
+ #history{display:flex;gap:14px;overflow-x:auto}#history .line{width:auto;max-width:150px;flex:none}
+}
+@media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
+
+.orb{display:inline-block;width:var(--s,26px);height:var(--s,26px);flex:none;background:conic-gradient(from var(--a),#f4f4f6,#55555e,#fff,var(--acc),#2a2a30,#d9d9de,#f4f4f6);box-shadow:inset -4px -6px 12px #0006,inset 3px 4px 10px #fff;animation:liquid 6s ease-in-out infinite}
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes liquid{0%,100%{--a:0deg;border-radius:50%}33%{--a:120deg;border-radius:62% 38% 55% 45%/45% 58% 42% 55%}66%{--a:240deg;border-radius:40% 60% 38% 62%/60% 40% 60% 40%}}
+.btn.main{background:linear-gradient(110deg,var(--ink) 40%,#8b8b93 50%,var(--ink) 60%) 100% 0/300% 100%}.btn.main:hover{background-position:0 0}
+#thread{padding:4px 12px}.blank{text-align:center;margin-top:10vh}.blank .orb{--s:120px;margin-bottom:24px}.blank h1{font-size:clamp(34px,4vw,56px)}
+.starts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:28px}
+.msg.user{margin-left:auto;width:fit-content;max-width:80%;text-align:left;font:500 17px/1.55 Manrope;background:var(--ink);color:var(--bg);padding:13px 20px;border-radius:22px 22px 4px 22px}
+.msg.assistant{padding:18px 20px 14px 58px;border:1px solid var(--line);border-radius:4px 22px 22px 22px;max-width:90%}
+.msg.assistant::before{content:none}.msg.assistant>.orb{position:absolute;left:18px;top:19px}.msg.assistant:not(:last-child)>.orb{animation:none;border-radius:50%}
+.dots{display:flex;align-items:center;min-height:62px}
+.composer{border:1px solid var(--line);border-radius:26px;box-shadow:0 18px 40px -24px #0007}.composer:focus-within{border-color:var(--ink);box-shadow:0 18px 40px -20px var(--acc)}
+.quick{gap:8px}.quick button{border:1px solid var(--line);border-radius:10px;padding:5px 12px}
+#history{background:var(--bg2);border-radius:22px;padding:10px}#history .line{border:0;border-radius:12px;padding:10px 12px}#history .line:hover{background:var(--bg)}
+.note,.game,.tile{border:1px solid var(--line);border-radius:4px 28px 4px 28px;background:var(--bg);transition:var(--ease)}
+.tile{padding:24px}.tile:hover{border-color:var(--ink);box-shadow:6px 6px 0 var(--acc);translate:-3px -3px}
+.game{padding:28px;text-align:center}.game>h2{justify-content:center}.game .row{justify-content:center}
+#cards,.board{justify-content:center}
+.tabs .btn{border-radius:4px 14px 4px 14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:18px;margin:24px 0 48px}
+.board{display:grid;gap:8px;margin:16px 0}
+.board>*{display:grid;place-content:center;width:68px;height:68px;border-radius:14px;background:var(--bg2);font:600 24px Outfit}
+#ttt{grid-template-columns:repeat(3,68px)}#g2048{grid-template-columns:repeat(4,68px);touch-action:none}
+@media(max-width:760px){nav{overflow-x:auto;gap:2px}.game{padding:18px 8px}#cards{grid-template-columns:repeat(4,64px)}}
+</style>
+</head>
+<body>
+<nav><b>NYRA</b>
+ <button data-go="home">Home</button><button data-go="chat">Chat</button><button data-go="journal">Journal</button><button data-go="play">Playground</button><button data-go="vault">Collections</button>
+ <button data-go="about">About</button><button class="last" id="gear">Settings</button>
+</nav>
+
+<section class="view" id="home">
+ <div class="hero">
+  <div><p id="greet" class="soft" style="margin:0 0 8px"></p><h1>Make room for your <em>thoughts.</em></h1>
+   <p class="soft">A little space for conversations, ideas, feelings and discoveries.</p>
+   <button class="btn main" id="start">Start a conversation</button><button class="btn" data-go="play">Explore NYRA</button></div>
+  <div id="stage" aria-label="Interactive sculpture"></div>
+ </div>
+ <div style="margin-bottom:40px"><h2>How are you feeling today?</h2><div class="row" id="moods"></div>
+  <input class="field" id="feeling" placeholder="A few words, if you like" style="width:min(420px,100%)"><p class="soft" id="chosen" aria-live="polite"></p></div>
+ <div class="below">
+  <div><h2>Recent conversations</h2><div id="recent"></div></div>
+  <div><h2>Today’s question</h2><button class="line" id="daily" style="white-space:normal"></button></div>
+ </div>
+</section>
+
+<section class="view" id="chat" hidden>
+ <aside id="history"></aside>
+ <div class="talk">
+  <div id="thread" aria-live="polite"></div>
+  <div class="quick"><button>Simplify</button><button>Explain deeper</button><button>Make concise</button><button>Give an example</button></div>
+  <div class="composer"><textarea id="input" rows="1" placeholder="Tell NYRA…" aria-label="Message"></textarea><button class="btn main" id="send" style="margin:0">Send</button></div>
+ </div>
+</section>
+
+<section class="view" id="play" hidden><h1>Playground</h1><div class="row tabs"><button class="btn main" data-game="0">Memory flip</button><button class="btn" data-game="1">Reaction lab</button><button class="btn" data-game="2">Zen garden</button><button class="btn" data-game="3">Tic tac toe</button><button class="btn" data-game="4">2048</button></div><div class="game"><h2>Memory flip</h2><div class="row"><select id="level" aria-label="Difficulty"><option value="6">Gentle</option><option value="8">Harder</option></select><button class="btn" id="deal">Restart</button></div>
+ <div id="cards"></div><p class="soft" id="tally" aria-live="polite" style="margin-bottom:48px"></p>
+ </div><div class="game" hidden><h2>Reaction lab</h2><button class="pad" id="pad">Tap to begin</button><p class="soft" id="best" style="margin:8px 0 48px"></p>
+ </div><div class="game" hidden><h2>Zen garden</h2><p class="soft">Move through the particles. They drift back into their own weather.</p><canvas id="garden"></canvas>
+</div><div class="game" hidden><h2>Tic tac toe</h2><div class="row"><select id="skill" aria-label="Difficulty"><option value="0">Easy</option><option value="1">Unbeatable</option></select><button class="btn" id="tnew">New game</button></div><div class="board" id="ttt"></div><p class="soft" id="tmsg" aria-live="polite"></p></div><div class="game" hidden><h2>2048</h2><div class="row"><button class="btn" id="nnew">New game</button></div><div class="board" id="g2048" tabindex="0"></div><p class="soft" id="nmsg" aria-live="polite"></p></div></section>
+
+<section class="view" id="vault" hidden>
+ <h2>What NYRA remembers</h2><div id="mem"></div><h2>Saved by you</h2><textarea class="note" id="note" rows="3" placeholder="A thought, a quote, something to keep"></textarea>
+ <button class="btn main" id="keep">Save memory</button><div id="notes"></div>
+</section>
+
+<section class="view" id="journal" hidden>
+ <h1>Journal</h1><p class="soft">Saved in this browser. NYRA reads an entry only if you choose to discuss it.</p>
+ <textarea class="note" id="entry" rows="7" placeholder="Start anywhere…" style="margin-top:20px"></textarea>
+ <div class="row"><select id="cat" aria-label="Category"><option>General</option><option>Gratitude</option><option>Dreams</option><option>Personal Thoughts</option></select><button class="btn main" id="log">Save entry</button></div>
+ <div class="row"><input class="field" id="find" type="search" placeholder="Search entries"><input class="field" id="day" type="date" aria-label="Filter by date"></div>
+ <div id="entries"></div>
+</section>
+
+<section class="view" id="about" hidden><span class="orb" style="--s:84px"></span><h1>Hello, I’m <em>NYRA.</em></h1><p class="soft" style="max-width:52ch;margin-top:20px">A companion for conversations, half-formed ideas and quiet afternoons. Part notebook, part playground, part someone to think aloud with.</p><h2 style="margin-top:48px">How to use</h2><div class="tiles"><div class="tile"><h2>Talk</h2><p class="soft">Write in Chat. Enter sends, Shift and Enter adds a line.</p></div><div class="tile"><h2>Keep</h2><p class="soft">Save a reply to Collections, or add your own note.</p></div><div class="tile"><h2>Write</h2><p class="soft">The Journal stays apart from chat unless you choose to discuss an entry.</p></div><div class="tile"><h2>Move</h2><p class="soft">Keys 1 to 6 switch sections. Press / to start typing.</p></div></div><h2>The games</h2><div class="tiles"><div class="tile"><h2>Memory flip</h2><p class="soft">Find every pair in as few moves as you can.</p></div><div class="tile"><h2>Reaction lab</h2><p class="soft">Wait for tangerine, then tap.</p></div><div class="tile"><h2>Zen garden</h2><p class="soft">No score. Disturb the particles and watch them settle.</p></div><div class="tile"><h2>Tic tac toe</h2><p class="soft">Easy, or a rival that never slips.</p></div><div class="tile"><h2>2048</h2><p class="soft">Arrow keys or swipe. Join equal numbers.</p></div></div><p class="soft">Secret: press and hold the sculpture on Home.</p></section>
+<dialog id="settings"><h2>Settings</h2><input class="note" id="name" placeholder="Your name"><form method="dialog"><button class="btn main">Done</button><button class="btn" type="button" id="theme">Light / dark</button><button class="btn" type="button" id="logout">Log out</button></form></dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* CONNECT YOUR EXISTING CHAT API HERE. Keep its contract; return the reply as a string. */
+async function askNyra(messages){
+ await new Promise(r => setTimeout(r, 1000));
+ return 'Preview reply. Connect askNyra() to your chat endpoint.';
+}
+const $ = id => document.getElementById(id), all = s => document.querySelectorAll(s);
+const el = (t, c, x) => Object.assign(document.createElement(t), {className: c || '', textContent: x || ''});
+const store = {get(k, d){ try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)) } catch {} }};
+let chats = store.get('nyra-chats', []), notes = store.get('nyra-vault', []), current = null, view = 'home';
+const busy = new Set(), save = () => store.set('nyra-chats', chats);
+const reduced = matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+function go(v){
+ view = v;
+ all('.view').forEach(s => s.hidden = s.id !== v);
+ all('nav [data-go]').forEach(b => b.setAttribute('aria-current', b.dataset.go === v));
+ if (v === 'home') { recent(); const h = new Date().getHours(), n = store.get('nyra-name', ''); $('greet').textContent = (h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening') + (n ? ', ' + n : ''); }
+ if (v === 'chat') render();
+ if (v === 'vault') vault();
+ if (v === 'journal') entries();
+ if (v === 'play') seed();
+}
+function recent(){
+ $('recent').replaceChildren(...chats.slice(0, 3).map(c => { const b = el('button', 'line', c.title); b.onclick = () => { current = c; go('chat'); }; return b; }));
+ if (!chats.length) $('recent').append(el('p', 'soft', 'Nothing yet. Your first thought will appear here.'));
+}
+function render(){
+ const h = $('history'), t = $('thread');
+ const fresh = el('button', 'line', '+ New chat'); fresh.onclick = () => { current = null; render(); };
+ h.replaceChildren(fresh, ...chats.map(c => { const b = el('button', 'line', c.title); if (c === current) b.style.color = 'var(--acc)'; b.onclick = () => { current = c; render(); }; return b; }));
+ t.replaceChildren();
+ if (!current) {
+  const box = el('div', 'blank'), row = el('div', 'starts');
+  ['Untangle a thought', 'Start a story with me', 'Help me plan tomorrow'].forEach(x => { const b = el('button', 'btn', x); b.onclick = () => send(x); row.append(b); });
+  box.append(el('span', 'orb'), el('h1', '', 'What’s on your mind?'), row); t.append(box);
+ }
+ else current.messages.forEach((m, i) => {
+  const d = el('div', 'msg ' + m.role, m.content);
+  if (m.role === 'assistant') d.prepend(el('span', 'orb'));
+  if (m.role === 'assistant') {
+   const a = el('div', 'acts'), add = (label, fn) => { const b = el('button', '', label); b.onclick = () => fn(b); a.append(b); };
+   add('Copy', b => navigator.clipboard?.writeText(m.content).then(() => b.textContent = 'Copied'));
+   add('Save', b => { keep(m.content); b.textContent = 'Saved'; });
+   if (i === current.messages.length - 1 && !busy.has(current)) add('Regenerate', () => { const c = current; c.messages.pop(); reply(c); });
+   d.append(a);
+  }
+  t.append(d);
+ });
+ if (busy.has(current)) { const d = el('div', 'msg assistant dots'); d.append(el('span', 'orb')); t.append(d); }
+ t.scrollTop = t.scrollHeight;
+}
+async function reply(chat){
+ busy.add(chat); save(); render();
+ let text;
+ try { text = await askNyra(chat.messages); } catch { text = 'I couldn’t reach the server. Press Regenerate to try again.'; }
+ busy.delete(chat);
+ chat.messages.push({role: 'assistant', content: text, time: Date.now()});
+ save(); if (view === 'chat') render();
+}
+function send(text){
+ text = text.trim();
+ if (!text || busy.has(current)) return false;
+ if (!current) current = {title: text.slice(0, 40), messages: [], time: Date.now()};
+ current.messages.push({role: 'user', content: text, time: Date.now()});
+ chats = [current, ...chats.filter(c => c !== current)];
+ reply(current); return true;
+}
+const submit = () => { if (send($('input').value)) $('input').value = ''; };
+$('send').onclick = submit;
+$('input').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); submit(); } };
+all('.quick button').forEach(b => b.onclick = () => current && send(b.textContent));
+
+function keep(text){ notes.unshift(text); store.set('nyra-vault', notes); }
+function vault(){
+ $('notes').replaceChildren(...notes.map((n, i) => { const d = el('div', 'note', n), x = el('button', 'btn', 'Remove'); x.style.cssText = 'display:block;margin-top:10px;font-size:12px'; x.onclick = () => { notes.splice(i, 1); store.set('nyra-vault', notes); vault(); }; d.append(x); return d; }));
+ if (!notes.length) $('notes').append(el('p', 'soft', 'Save a reply from chat, or write your own above.'));
+}
+$('keep').onclick = () => { const v = $('note').value.trim(); if (v) { keep(v); $('note').value = ''; vault(); } };
+
+const questions = ['What did you notice today that nobody else did?', 'Which unfinished idea still follows you around?', 'What would you make if no one had to like it?', 'What are you pretending not to know?', 'Which song feels like this week?'];
+$('daily').textContent = questions[new Date().getDate() % questions.length];
+$('daily').onclick = () => { current = null; go('chat'); $('input').value = 'About “' + $('daily').textContent + '” '; $('input').focus(); };
+
+/* sculpture */
+let speed = 1, lamp, scene3d;
+try {
+ const T = THREE, stage = $('stage'), ren = new T.WebGLRenderer({antialias: true, alpha: true});
+ ren.setPixelRatio(Math.min(devicePixelRatio, 2)); stage.append(ren.domElement);
+ scene3d = new T.Scene(); const cam = new T.PerspectiveCamera(38, 1, .1, 50); cam.position.z = 7;
+ const art = new T.Group(); scene3d.add(art);
+ const c2 = document.createElement('canvas'); c2.width = 512; c2.height = 256; const q = c2.getContext('2d');
+ const sky = q.createLinearGradient(0, 0, 0, 256); [[0,'#ffffff'],[.42,'#b9bcc4'],[.52,'#17171c'],[.72,'#6d6e76'],[1,'#f2f2f2']].forEach(a => sky.addColorStop(...a)); q.fillStyle = sky; q.fillRect(0, 0, 512, 256);
+ q.fillStyle = '#ff4d1c'; q.fillRect(60, 70, 46, 130); q.fillStyle = '#fff'; q.fillRect(250, 30, 90, 80); q.fillRect(420, 90, 20, 120);
+ const tex = new T.CanvasTexture(c2); tex.mapping = T.EquirectangularReflectionMapping; tex.encoding = T.sRGBEncoding; ren.outputEncoding = T.sRGBEncoding;
+ const chrome = new T.MeshStandardMaterial({metalness: 1, roughness: .08, envMap: new T.PMREMGenerator(ren).fromEquirectangular(tex).texture});
+ const W = 96, H = 72, geo = new T.SphereGeometry(1.35, W, H), pos = geo.attributes.position, base = pos.array.slice();
+ art.add(new T.Mesh(geo, chrome));
+ const drops = [.2, .13, .09].map(r => { const m = new T.Mesh(new T.SphereGeometry(r, 32, 24), chrome); art.add(m); return m; });
+ lamp = new T.PointLight(0xffffff, .5); lamp.position.set(3, 3, 4); scene3d.add(lamp);
+ let hold = false, melt = 0;
+ stage.onpointerdown = () => hold = true; ['pointerup', 'pointercancel', 'blur'].forEach(n => addEventListener(n, () => hold = false));
+ let px = 0, py = 0, pulse = 0, spin = 0;
+ addEventListener('pointermove', e => { const r = stage.getBoundingClientRect(); if (!r.width) return; px = Math.max(-1, Math.min(1, (e.clientX - r.left - r.width / 2) / r.width)); py = Math.max(-1, Math.min(1, (e.clientY - r.top - r.height / 2) / r.height)); });
+ const rest = () => px = py = 0;
+ document.documentElement.addEventListener('pointerleave', rest);
+ addEventListener('pointerup', e => e.pointerType === 'touch' && rest());
+ stage.onclick = () => pulse = 1;
+ new ResizeObserver(() => { const w = stage.clientWidth, h = stage.clientHeight; if (!w) return; ren.setSize(w, h); cam.aspect = w / h; cam.position.z = w < h ? 7 * h / w : 7; cam.updateProjectionMatrix(); }).observe(stage);
+ (function loop(t = 0){
+  requestAnimationFrame(loop);
+  if (view !== 'home') return;
+  const idle = reduced ? 0 : t / 1000;
+  pulse *= .95; spin += reduced ? 0 : .003 * speed + pulse * .05;
+  art.rotation.x += (py * .55 - art.rotation.x) * .045;
+  art.rotation.y += (px * .8 - art.rotation.y) * .045;
+  art.position.x += (px * .18 - art.position.x) * .04;
+  art.position.z += ((1 - Math.min(1, Math.hypot(px, py))) * .35 - art.position.z) * .04;
+  art.position.y = Math.sin(idle * .8) * .08;
+  melt += ((hold ? 1 : 0) - melt) * .05;
+  const w = spin * 5, amp = .11 + pulse * .12 + melt * .22;
+  for (let i = 0; i < pos.count; i++) {
+   const x = base[i * 3], y = base[i * 3 + 1], z = base[i * 3 + 2];
+   const k = 1 + amp * (Math.sin(2.1 * x + w) * Math.sin(1.7 * y + w * .8) + .6 * Math.sin(2.6 * z - w * 1.2 + y));
+   pos.setXYZ(i, x * k, y * k, z * k);
+  }
+  pos.needsUpdate = true; geo.computeVertexNormals();
+  const n = geo.attributes.normal.array;
+  for (let r = 0; r <= H; r++) { const a = r * (W + 1) * 3, b = a + W * 3; for (let j = 0; j < 3; j++) n[a + j] = n[b + j] = (n[a + j] + n[b + j]) / 2; }
+  drops.forEach((d, i) => { const o = w * (.35 + i * .12) + i * 2.1, R = 1.9 + melt * .25 + i * .08; d.position.set(Math.cos(o) * R, Math.sin(o * 1.3) * .7, Math.sin(o) * R * .6); });
+  art.scale.setScalar(1 + pulse * .12);
+  ren.render(scene3d, cam);
+ })();
+} catch { $('stage').replaceChildren(el('div', 'fallback')); }
+
+/* moods: chosen by the person, never guessed */
+const MOODS = {Happy:['#d9995f',1.7], Calm:['#6f9e9b',.6], Sad:['#7d93b5',.35], Anxious:['#b58aa5',.5], Focused:['#6e7191',.4], Creative:['#ff8a5c',2.4], Grateful:['#c78d7c',.9], Neutral:['#ffffff',1]};
+let mood = store.get('nyra-mood', 'Neutral');
+function setMood(name){
+ mood = MOODS[name] ? name : 'Neutral'; const [c, k] = MOODS[mood];
+ speed = k; lamp?.color.set(c);
+ all('#moods button').forEach(b => { b.classList.toggle('main', b.textContent === mood); b.setAttribute('aria-pressed', b.textContent === mood); });
+ $('chosen').textContent = 'Feeling: ' + mood.toLowerCase() + '.';
+}
+Object.keys(MOODS).forEach(name => {
+ const b = el('button', 'btn', name);
+ b.onclick = () => { setMood(name); store.set('nyra-mood', name); const log = store.get('nyra-checkins', []); log.push({mood: name, note: $('feeling').value.trim(), time: Date.now()}); store.set('nyra-checkins', log); };
+ $('moods').append(b);
+});
+setMood(mood);
+
+/* journal */
+let journal = store.get('nyra-journal', []), editing = null;
+const dayOf = t => new Date(t).toLocaleDateString('en-CA');
+const keepJournal = () => store.set('nyra-journal', journal);
+function entries(){
+ const q = $('find').value.toLowerCase(), d = $('day').value;
+ const list = journal.filter(e => e.text.toLowerCase().includes(q) && (!d || dayOf(e.time) === d));
+ $('entries').replaceChildren(...list.map(e => {
+  const box = el('article', 'note'), row = el('div', 'row');
+  box.append(el('small', '', `${new Date(e.time).toDateString()} · ${e.cat} · ${e.mood}`), el('p', '', e.text), row);
+  box.children[1].style.whiteSpace = 'pre-wrap';
+  const add = (label, fn) => { const b = el('button', 'btn', label); b.onclick = () => fn(b); row.append(b); };
+  add('Edit', () => { editing = e; $('entry').value = e.text; $('cat').value = e.cat; $('entry').focus(); });
+  add('Discuss with NYRA', () => { current = null; go('chat'); $('input').value = e.text; $('input').focus(); });
+  add('Delete', b => { if (b.textContent === 'Delete') return b.textContent = 'Tap again'; journal = journal.filter(x => x !== e); if (editing === e) editing = null; keepJournal(); entries(); });
+  return box;
+ }));
+ if (!list.length) $('entries').append(el('p', 'soft', journal.length ? 'No entry matches that.' : 'Your first page is waiting.'));
+}
+$('log').onclick = () => {
+ const text = $('entry').value.trim(); if (!text) return;
+ if (editing) Object.assign(editing, {text, cat: $('cat').value});
+ else journal.unshift({text, cat: $('cat').value, mood, time: Date.now()});
+ editing = null; $('entry').value = ''; keepJournal(); entries();
+};
+$('find').oninput = $('day').oninput = entries;
+
+/* memory flip */
+let open = [], moves = 0, found = 0, clock, began = 0;
+function deal(){
+ const n = +$('level').value, icons = ['🌙','🌿','🎸','🪁','☕','🕯️','🐚','✒️'].slice(0, n);
+ const deck = [...icons, ...icons].map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+ open = []; moves = found = began = 0; clearInterval(clock); $('tally').textContent = 'Find every pair.';
+ $('cards').replaceChildren(...deck.map(v => {
+  const c = el('button'); c.setAttribute('aria-label', 'Hidden card');
+  c.onclick = () => {
+   if (open.length > 1 || c.classList.contains('up')) return;
+   if (!began) { began = Date.now(); clock = setInterval(tally, 1000); }
+   c.classList.add('up'); c.append(el('span', '', v)); c.setAttribute('aria-label', v); open.push(c);
+   if (open.length < 2) return;
+   moves++;
+   const [x, y] = open;
+   if (x.textContent === y.textContent) { open = []; found++; tally(); }
+   else setTimeout(() => { if (open[0] !== x) return; [x, y].forEach(k => { k.classList.remove('up'); k.textContent = ''; k.setAttribute('aria-label', 'Hidden card'); }); open = []; tally(); }, 800);
+  };
+  return c;
+ }));
+}
+function tally(){
+ const done = found === +$('level').value, secs = Math.round((Date.now() - began) / 1000);
+ if (done) clearInterval(clock);
+ $('tally').textContent = `${done ? 'Complete. ' : ''}${moves} moves, ${secs} seconds`;
+}
+$('deal').onclick = $('level').onchange = deal; deal();
+
+/* reaction lab */
+let wait, start = 0, best = store.get('nyra-best', null);
+const showBest = () => $('best').textContent = best ? `Personal best: ${best} ms` : 'Wait for coral, then tap.';
+$('pad').onpointerdown = () => {
+ const p = $('pad');
+ if (start) { const ms = Math.round(performance.now() - start); start = 0; p.classList.remove('go'); p.textContent = `${ms} ms. Tap to retry`; if (!best || ms < best) { best = ms; store.set('nyra-best', ms); } return showBest(); }
+ if (wait) { clearTimeout(wait); wait = null; return p.textContent = 'Too soon. Tap to retry'; }
+ p.textContent = 'Wait…';
+ wait = setTimeout(() => { wait = null; start = performance.now(); p.classList.add('go'); p.textContent = 'Now'; }, 1500 + Math.random() * 3000);
+};
+$('pad').onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); $('pad').onpointerdown(); } };
+showBest();
+
+/* zen garden */
+const g = $('garden'), gx = g.getContext('2d'); let dots = [], mx = -999, my = -999;
+function seed(){ g.width = g.clientWidth; g.height = g.clientHeight; dots = Array.from({length: 450}, () => ({x: Math.random() * g.width, y: Math.random() * g.height, vx: 0, vy: 0})); }
+g.onpointermove = g.onpointerdown = e => { mx = e.offsetX; my = e.offsetY; };
+g.onpointerleave = () => mx = my = -999;
+(function flow(t = 0){
+ requestAnimationFrame(flow);
+ if (view !== 'play') return;
+ gx.globalAlpha = .2; gx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--bg2'); gx.fillRect(0, 0, g.width, g.height); gx.globalAlpha = 1;
+ gx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--acc');
+ dots.forEach(d => {
+  const a = Math.sin(d.x * .008 + t * .0002) + Math.cos(d.y * .01), dx = d.x - mx, dy = d.y - my, q = Math.hypot(dx, dy);
+  d.vx = d.vx * .94 + Math.cos(a * 2) * .04; d.vy = d.vy * .94 + Math.sin(a * 2) * .04;
+  if (q < 90) { d.vx += dx / (q + 1) * .5; d.vy += dy / (q + 1) * .5; }
+  d.x = (d.x + d.vx + g.width) % g.width; d.y = (d.y + d.vy + g.height) % g.height;
+  gx.fillRect(d.x, d.y, 2, 2);
+ });
+})();
+
+all('[data-game]').forEach(b => b.onclick = () => {
+ all('[data-game]').forEach(x => x.classList.toggle('main', x === b));
+ all('.game').forEach((x, i) => x.hidden = i !== +b.dataset.game);
+ if (b.dataset.game === '2') seed();
+});
+/* tic tac toe */
+let cells, over;
+const LINES = ['012','345','678','036','147','258','048','246'];
+const winner = b => LINES.map(l => [...l].map(i => b[i])).find(a => a[0] && a[0] === a[1] && a[1] === a[2])?.[0];
+const free = b => b.map((v, i) => v ? -1 : i).filter(i => i >= 0);
+const score = (b, me) => { const w = winner(b); if (w) return w === 'O' ? 1 : -1; const f = free(b); if (!f.length) return 0; const r = f.map(i => { b[i] = me; const v = score(b, me === 'O' ? 'X' : 'O'); b[i] = ''; return v; }); return me === 'O' ? Math.max(...r) : Math.min(...r); };
+function tdraw(){ $('ttt').replaceChildren(...cells.map((v, i) => { const c = el('button', '', v); c.setAttribute('aria-label', v || 'Empty square ' + (i + 1)); if (v === 'O') c.style.color = 'var(--acc)'; c.onclick = () => play(i); return c; })); }
+function end(){ const w = winner(cells); over = !!w || !free(cells).length; $('tmsg').textContent = !over ? 'You are X.' : w === 'X' ? 'You win.' : w ? 'NYRA wins.' : 'A draw.'; return over; }
+function play(i){
+ if (over || cells[i]) return;
+ cells[i] = 'X';
+ if (!end()) { const f = free(cells); let move = f[Math.random() * f.length | 0];
+  if ($('skill').value === '1') { let top = -2; f.forEach(j => { cells[j] = 'O'; const v = score(cells, 'X'); cells[j] = ''; if (v > top) { top = v; move = j; } }); }
+  cells[move] = 'O'; end(); }
+ tdraw();
+}
+$('tnew').onclick = $('skill').onchange = () => { cells = Array(9).fill(''); over = false; $('tmsg').textContent = 'You are X.'; tdraw(); };
+$('tnew').onclick();
+/* 2048 */
+let grid;
+const add = () => { const f = grid.map((v, i) => v ? -1 : i).filter(i => i >= 0); if (f.length) grid[f[Math.random() * f.length | 0]] = Math.random() < .9 ? 2 : 4; };
+const ndraw = () => $('g2048').replaceChildren(...grid.map(v => { const c = el('div', '', v || ''); if (v > 4) { c.style.background = `color-mix(in srgb,var(--acc) ${Math.min(100, Math.log2(v) * 10)}%,var(--bg2))`; } return c; }));
+function slide(dir){
+ const before = grid.join();
+ for (let r = 0; r < 4; r++) {
+  const idx = [0,1,2,3].map(c => [r*4+c, r*4+3-c, c*4+r, (3-c)*4+r][dir]);
+  const v = idx.map(i => grid[i]).filter(Boolean), out = [];
+  for (let i = 0; i < v.length; i++) out.push(v[i] === v[i+1] ? v[i++] * 2 : v[i]);
+  idx.forEach((i, k) => grid[i] = out[k] || 0);
+ }
+ if (grid.join() !== before) add();
+ ndraw();
+ const stuck = grid.every((v, i) => v && (i % 4 === 3 || v !== grid[i+1]) && (i > 11 || v !== grid[i+4]));
+ $('nmsg').textContent = grid.includes(2048) ? '2048 reached.' : stuck ? 'No moves left.' : 'Largest tile: ' + Math.max(...grid);
+}
+$('nnew').onclick = () => { grid = Array(16).fill(0); add(); add(); ndraw(); $('nmsg').textContent = 'Arrow keys or swipe.'; };
+$('nnew').onclick();
+addEventListener('keydown', e => { const d = ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].indexOf(e.key); if (d >= 0 && view === 'play' && $('g2048').offsetParent) { e.preventDefault(); slide(d); } });
+let sx, sy;
+$('g2048').onpointerdown = e => { sx = e.clientX; sy = e.clientY; };
+$('g2048').onpointerup = e => { const x = e.clientX - sx, y = e.clientY - sy; if (Math.max(Math.abs(x), Math.abs(y)) > 30) slide(Math.abs(x) > Math.abs(y) ? +(x > 0) : 2 + +(y > 0)); };
+
+all('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+$('start').onclick = () => { current = null; go('chat'); $('input').focus(); };
+$('gear').onclick = () => $('settings').showModal();
+$('name').value = store.get('nyra-name', '');
+$('name').onchange = () => { store.set('nyra-name', $('name').value.trim()); go(view); };
+const theme = t => { document.documentElement.dataset.theme = t; store.set('nyra-theme', t); };
+theme(store.get('nyra-theme', 'light'));
+$('theme').onclick = () => theme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+addEventListener('keydown', e => {
+ if (e.target.matches('input,textarea') || e.ctrlKey || e.metaKey || e.altKey || $('settings').open) return;
+ const v = ['home', 'chat', 'journal', 'play', 'vault', 'about'][e.key - 1];
+ if (v) go(v);
+ if (e.key === '/') { e.preventDefault(); go('chat'); $('input').focus(); }
+});
+go('home');
+</script>
+<script>
+const session = async () => {
+ const r = await fetch('/auth/token', {cache: 'no-store'});
+ if (r.status === 401 || r.redirected) { location.href = '/login'; throw new Error('Signed out'); }
+ if (!r.ok) throw new Error('Session check failed');
+ return r.json();
+};
+const api = async (path, init = {}) => {
+ const s = await session();
+ const r = await fetch(s.api + path, {...init, headers: {'Content-Type': 'application/json', Authorization: 'Bearer ' + s.token}});
+ if (!r.ok) throw new Error('Request failed');
+ return r.json();
+};
+askNyra = async messages => (await api('/chat', {method: 'POST', body: JSON.stringify({messages: messages.slice(-20).map(({role, content}) => ({role, content}))})})).response;
+
+const clearLocal = () => Object.keys(localStorage).filter(k => k.startsWith('nyra-') && k !== 'nyra-user').forEach(k => localStorage.removeItem(k));
+session().then(s => {
+ const old = localStorage.getItem('nyra-user');
+ localStorage.setItem('nyra-user', s.user);
+ if (old && old !== s.user) { clearLocal(); location.reload(); }
+}).catch(() => {});
+
+async function loadMemories(){
+ const box = $('mem');
+ try {
+  const list = await api('/memories');
+  box.replaceChildren(...list.map(m => {
+   const d = el('div', 'note', m.content), x = el('button', 'btn', 'Forget');
+   x.style.cssText = 'display:block;margin-top:10px;font-size:12px';
+   x.onclick = async () => { if (confirm('Delete this memory?')) { await api('/memories/' + m.id, {method: 'DELETE'}); loadMemories(); } };
+   d.append(x); return d;
+  }));
+  if (!list.length) box.append(el('p', 'soft', 'Nothing yet.'));
+ } catch { box.replaceChildren(el('p', 'soft', 'Couldn’t load memories.')); }
+}
+const show = go;
+go = v => { show(v); if (v === 'vault') loadMemories(); };
+if (view === 'vault') loadMemories();
+$('logout').onclick = async () => { clearLocal(); await fetch('/auth/token', {method: 'DELETE'}); location.href = '/login'; };
+</script>
+</body>
+</html>
