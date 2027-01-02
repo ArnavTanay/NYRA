@@ -1,18 +1,21 @@
-import requests
 import os
+import requests
 from dotenv import load_dotenv
 
 load_dotenv()
 
-HF_TOKEN = os.getenv("HF_TOKEN")
+URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-2:embedContent"
+DIMENSIONS = 384  # matches the existing Supabase vector column
 
-def get_embedding(text: str) -> list:
-    headers = {"Authorization": f"Bearer {HF_TOKEN}"}
+
+def get_embedding(text: str, is_query: bool = False) -> list:
+    # gemini-embedding-2 takes the task as a text prefix, different for queries and stored text.
+    prompt = f"task: search result | query: {text}" if is_query else f"title: none | text: {text}"
     response = requests.post(
-        "https://router.huggingface.co/hf-inference/models/sentence-transformers/all-MiniLM-L6-v2/pipeline/feature-extraction",
-        headers=headers,
-        json={"inputs": text},
-        timeout=15
+        URL,
+        headers={"x-goog-api-key": os.getenv("GEMINI_API_KEY", "")},
+        json={"content": {"parts": [{"text": prompt}]}, "output_dimensionality": DIMENSIONS},
+        timeout=15,
     )
     response.raise_for_status()
-    return response.json()
+    return response.json()["embedding"]["values"]

@@ -31,11 +31,10 @@ async def chat(request: ConversationRequest, background: BackgroundTasks, author
     messages = [{"role": m.role, "content": m.content} for m in request.messages]
     last_message = messages[-1]["content"]
     start = time.perf_counter()
-    emotion, query_embedding = await asyncio.gather(
-        asyncio.to_thread(classify_emotion, last_message),
-        asyncio.to_thread(get_embedding, last_message),
+    emotion, retrieved = await asyncio.gather(
+        asyncio.to_thread(safe_emotion, last_message),
+        asyncio.to_thread(safe_retrieve, user_id, last_message),
     )
-    retrieved = await asyncio.to_thread(retrieve_memories, user_id, query_embedding)
     prepared = time.perf_counter()
 
     memory_text = "\n".join([f"Memory: {m['content']}" for m in retrieved])
@@ -46,6 +45,22 @@ async def chat(request: ConversationRequest, background: BackgroundTasks, author
     if request.save and not greeting:
         background.add_task(remember, user_id, last_message, response)
     return {"response": response, "emotion": emotion, "memories": [m["content"] for m in retrieved]}
+
+
+def safe_emotion(message: str) -> str:
+    try:
+        return classify_emotion(message)
+    except Exception as e:
+        print(f"Emotion detection failed: {e}")
+        return "neutral"
+
+
+def safe_retrieve(user_id: str, message: str) -> list:
+    try:
+        return retrieve_memories(user_id, get_embedding(message, is_query=True))
+    except Exception as e:
+        print(f"Memory retrieval failed: {e}")
+        return []
 
 
 def remember(user_id: str, message: str, response: str):
