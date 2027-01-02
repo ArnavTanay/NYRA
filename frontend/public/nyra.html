@@ -558,7 +558,7 @@ const api = async (path, init = {}) => {
 askNyra = async messages => {
  const clean = messages.filter(m => !m.content.startsWith('I couldn’t reach the server'));
  const last = clean[clean.length - 1].content;
- const save = !messages.noSave && !all('.quick button').some(b => b.textContent === last);
+ const save = !messages.noSave && ![...all('.quick button')].some(b => b.textContent === last);
  delete messages.noSave;
  const body = {save, messages: clean.slice(-20).map(({role, content}) => ({role, content}))};
  const r = await api('/chat', {method: 'POST', body: JSON.stringify(body)});
