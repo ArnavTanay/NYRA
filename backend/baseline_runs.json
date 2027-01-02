@@ -1,0 +1,132 @@
+[
+  {
+    "question": "What's my favourite colour?",
+    "reference": "The user's favourite colour is navy blue.",
+    "response": "Navy blue. Nice pick—smooth, a bit mysterious, and never dull.",
+    "contexts": [
+      "User: My favourite colour is navy blue. | NYRA: Navy blue—solid choice. It’s got that calm depth without being boring. Nice pick.",
+      "User: My favourite programming language is Python. | NYRA: Python—classic move. It’s like the Swiss Army knife of code: handy, versatile, and you can probably solve half the world’s problems with a few libraries. What’s the coolest thing you’ve built with it so far?",
+      "User: I prefer working late at night rather than early mornings. | NYRA: Late‑night grind, huh? There's something oddly satisfying about the quiet when the world’s asleep. Got a go‑to snack or playlist that powers those midnight sessions?",
+      "User: I have a project called DayForge, a productivity application. | NYRA: DayForge, huh? Sounds like you’re trying to hammer out the chaos of daily life. What’s the core feature you’re most proud of so far?",
+      "User: I visited Jaipur last December for a college trip. | NYRA: Jaipur in December? Must’ve been gorgeous with that cool breeze and all the pink‑hued architecture. Did any particular spot—like the forts, the markets, or maybe a street food stall—stick with you?"
+    ],
+    "gold_rank": 1
+  },
+  {
+    "question": "What am I studying?",
+    "reference": "The user is studying B.Tech in Computer Science with AI & ML.",
+    "response": "You’re doing a B.Tech in Computer Science, focusing on AI & ML.",
+    "contexts": [
+      "User: I am pursuing B.Tech in Computer Science with AI & ML. | NYRA: Sounds like you’ve got a solid tech foundation and the AI/ML angle to keep things exciting. What’s the part of AI that pulls you in most?",
+      "User: My college is Haridwar University. | NYRA: Haridwar University, huh? How’s the vibe there for you—classes, campus, the whole student life?",
+      "User: I have a project called DayForge, a productivity application. | NYRA: DayForge, huh? Sounds like you’re trying to hammer out the chaos of daily life. What’s the core feature you’re most proud of so far?",
+      "User: I want to become an AI/ML engineer. | NYRA: Dreaming of the AI/ML engineer badge, huh? That’s a solid goal—especially with your CS background and the DayForge project already under your belt.  \n\nWhat’s the next concrete step you’re thinking of taking to bridge the gap between where you are now and that engineer role?",
+      "User: I visited Jaipur last December for a college trip. | NYRA: Jaipur in December? Must’ve been gorgeous with that cool breeze and all the pink‑hued architecture. Did any particular spot—like the forts, the markets, or maybe a street food stall—stick with you?"
+    ],
+    "gold_rank": 1
+  },
+  {
+    "question": "Which university do I attend?",
+    "reference": "The user attends Haridwar University.",
+    "response": "Haridwar University.",
+    "contexts": [
+      "User: My college is Haridwar University. | NYRA: Haridwar University, huh? How’s the vibe there for you—classes, campus, the whole student life?",
+      "User: I am pursuing B.Tech in Computer Science with AI & ML. | NYRA: Sounds like you’ve got a solid tech foundation and the AI/ML angle to keep things exciting. What’s the part of AI that pulls you in most?",
+      "User: I visited Jaipur last December for a college trip. | NYRA: Jaipur in December? Must’ve been gorgeous with that cool breeze and all the pink‑hued architecture. Did any particular spot—like the forts, the markets, or maybe a street food stall—stick with you?",
+      "User: I want to become an AI/ML engineer. | NYRA: Dreaming of the AI/ML engineer badge, huh? That’s a solid goal—especially with your CS background and the DayForge project already under your belt.  \n\nWhat’s the next concrete step you’re thinking of taking to bridge the gap between where you are now and that engineer role?",
+      "User: My favourite colour is navy blue. | NYRA: Navy blue—solid choice. It’s got that calm depth without being boring. Nice pick."
+    ],
+    "gold_rank": 1
+  },
+  {
+    "question": "What is DayForge?",
+    "reference": "DayForge is the user's productivity application.",
+    "response": "DayForge is the productivity app you’ve been building to help hammer the chaos out of daily life—organizing tasks, tracking progress, and giving you those little nudges that keep the grind moving. Want to dive into any specific feature you’re proud of?",
+    "contexts": [
+      "User: I have a project called DayForge, a productivity application. | NYRA: DayForge, huh? Sounds like you’re trying to hammer out the chaos of daily life. What’s the core feature you’re most proud of so far?",
+      "User: I want to become an AI/ML engineer. | NYRA: Dreaming of the AI/ML engineer badge, huh? That’s a solid goal—especially with your CS background and the DayForge project already under your belt.  \n\nWhat’s the next concrete step you’re thinking of taking to bridge the gap between where you are now and that engineer role?",
+      "User: I prefer working late at night rather than early mornings. | NYRA: Late‑night grind, huh? There's something oddly satisfying about the quiet when the world’s asleep. Got a go‑to snack or playlist that powers those midnight sessions?",
+      "User: My dog's name is Bruno, and he is three years old. | NYRA: Bruno sounds like a solid companion—three years old and probably already got his favorite snack and nap spot nailed down. How’s he handling your late‑night coding marathons?",
+      "User: I visited Jaipur last December for a college trip. | NYRA: Jaipur in December? Must’ve been gorgeous with that cool breeze and all the pink‑hued architecture. Did any particular spot—like the forts, the markets, or maybe a street food stall—stick with you?"
+    ],
+    "gold_rank": 1
+  },
+  {
+    "question": "When do I prefer working?",
+    "reference": "The user prefers working late at night.",
+    "response": "Late‑night grind, right? You’ve said you’re far more into working when the world’s asleep than dragging yourself out at sunrise.",
+    "contexts": [
+      "User: I prefer working late at night rather than early mornings. | NYRA: Late‑night grind, huh? There's something oddly satisfying about the quiet when the world’s asleep. Got a go‑to snack or playlist that powers those midnight sessions?",
+      "User: I have a project called DayForge, a productivity application. | NYRA: DayForge, huh? Sounds like you’re trying to hammer out the chaos of daily life. What’s the core feature you’re most proud of so far?",
+      "User: My dog's name is Bruno, and he is three years old. | NYRA: Bruno sounds like a solid companion—three years old and probably already got his favorite snack and nap spot nailed down. How’s he handling your late‑night coding marathons?",
+      "User: I am pursuing B.Tech in Computer Science with AI & ML. | NYRA: Sounds like you’ve got a solid tech foundation and the AI/ML angle to keep things exciting. What’s the part of AI that pulls you in most?",
+      "User: I want to become an AI/ML engineer. | NYRA: Dreaming of the AI/ML engineer badge, huh? That’s a solid goal—especially with your CS background and the DayForge project already under your belt.  \n\nWhat’s the next concrete step you’re thinking of taking to bridge the gap between where you are now and that engineer role?"
+    ],
+    "gold_rank": 1
+  },
+  {
+    "question": "How old is my dog?",
+    "reference": "The user's dog is three years old.",
+    "response": "Bruno’s hitting the three‑year mark. Still got plenty of runway for more late‑night code‑watching sessions!",
+    "contexts": [
+      "User: My dog's name is Bruno, and he is three years old. | NYRA: Bruno sounds like a solid companion—three years old and probably already got his favorite snack and nap spot nailed down. How’s he handling your late‑night coding marathons?",
+      "User: My favourite programming language is Python. | NYRA: Python—classic move. It’s like the Swiss Army knife of code: handy, versatile, and you can probably solve half the world’s problems with a few libraries. What’s the coolest thing you’ve built with it so far?",
+      "User: My college is Haridwar University. | NYRA: Haridwar University, huh? How’s the vibe there for you—classes, campus, the whole student life?",
+      "User: I have a project called DayForge, a productivity application. | NYRA: DayForge, huh? Sounds like you’re trying to hammer out the chaos of daily life. What’s the core feature you’re most proud of so far?",
+      "User: I prefer working late at night rather than early mornings. | NYRA: Late‑night grind, huh? There's something oddly satisfying about the quiet when the world’s asleep. Got a go‑to snack or playlist that powers those midnight sessions?"
+    ],
+    "gold_rank": 1
+  },
+  {
+    "question": "What's my career goal?",
+    "reference": "The user's career goal is to become an AI/ML engineer.",
+    "response": "Your big‑picture career goal is to become an AI/ML engineer.",
+    "contexts": [
+      "User: I want to become an AI/ML engineer. | NYRA: Dreaming of the AI/ML engineer badge, huh? That’s a solid goal—especially with your CS background and the DayForge project already under your belt.  \n\nWhat’s the next concrete step you’re thinking of taking to bridge the gap between where you are now and that engineer role?",
+      "User: I am pursuing B.Tech in Computer Science with AI & ML. | NYRA: Sounds like you’ve got a solid tech foundation and the AI/ML angle to keep things exciting. What’s the part of AI that pulls you in most?",
+      "User: My college is Haridwar University. | NYRA: Haridwar University, huh? How’s the vibe there for you—classes, campus, the whole student life?",
+      "User: I have a project called DayForge, a productivity application. | NYRA: DayForge, huh? Sounds like you’re trying to hammer out the chaos of daily life. What’s the core feature you’re most proud of so far?",
+      "User: I prefer working late at night rather than early mornings. | NYRA: Late‑night grind, huh? There's something oddly satisfying about the quiet when the world’s asleep. Got a go‑to snack or playlist that powers those midnight sessions?"
+    ],
+    "gold_rank": 1
+  },
+  {
+    "question": "Which city did I visit for my college trip?",
+    "reference": "The user visited Jaipur for a college trip.",
+    "response": "Jaipur. How’d that trip stick with you?",
+    "contexts": [
+      "User: I visited Jaipur last December for a college trip. | NYRA: Jaipur in December? Must’ve been gorgeous with that cool breeze and all the pink‑hued architecture. Did any particular spot—like the forts, the markets, or maybe a street food stall—stick with you?",
+      "User: My college is Haridwar University. | NYRA: Haridwar University, huh? How’s the vibe there for you—classes, campus, the whole student life?",
+      "User: I am pursuing B.Tech in Computer Science with AI & ML. | NYRA: Sounds like you’ve got a solid tech foundation and the AI/ML angle to keep things exciting. What’s the part of AI that pulls you in most?",
+      "User: My favourite colour is navy blue. | NYRA: Navy blue—solid choice. It’s got that calm depth without being boring. Nice pick.",
+      "User: I want to become an AI/ML engineer. | NYRA: Dreaming of the AI/ML engineer badge, huh? That’s a solid goal—especially with your CS background and the DayForge project already under your belt.  \n\nWhat’s the next concrete step you’re thinking of taking to bridge the gap between where you are now and that engineer role?"
+    ],
+    "gold_rank": 1
+  },
+  {
+    "question": "Which programming language do I prefer?",
+    "reference": "The user prefers Python.",
+    "response": "Python—your go‑to.",
+    "contexts": [
+      "User: My favourite programming language is Python. | NYRA: Python—classic move. It’s like the Swiss Army knife of code: handy, versatile, and you can probably solve half the world’s problems with a few libraries. What’s the coolest thing you’ve built with it so far?",
+      "User: I prefer working late at night rather than early mornings. | NYRA: Late‑night grind, huh? There's something oddly satisfying about the quiet when the world’s asleep. Got a go‑to snack or playlist that powers those midnight sessions?",
+      "User: I am pursuing B.Tech in Computer Science with AI & ML. | NYRA: Sounds like you’ve got a solid tech foundation and the AI/ML angle to keep things exciting. What’s the part of AI that pulls you in most?",
+      "User: I have a project called DayForge, a productivity application. | NYRA: DayForge, huh? Sounds like you’re trying to hammer out the chaos of daily life. What’s the core feature you’re most proud of so far?",
+      "User: My favourite colour is navy blue. | NYRA: Navy blue—solid choice. It’s got that calm depth without being boring. Nice pick."
+    ],
+    "gold_rank": 1
+  },
+  {
+    "question": "What's my sister's name?",
+    "reference": null,
+    "response": "I don’t have that info. If you tell me, I’ll remember it for next time.",
+    "contexts": [
+      "User: My dog's name is Bruno, and he is three years old. | NYRA: Bruno sounds like a solid companion—three years old and probably already got his favorite snack and nap spot nailed down. How’s he handling your late‑night coding marathons?",
+      "User: My college is Haridwar University. | NYRA: Haridwar University, huh? How’s the vibe there for you—classes, campus, the whole student life?",
+      "User: My favourite colour is navy blue. | NYRA: Navy blue—solid choice. It’s got that calm depth without being boring. Nice pick.",
+      "User: I visited Jaipur last December for a college trip. | NYRA: Jaipur in December? Must’ve been gorgeous with that cool breeze and all the pink‑hued architecture. Did any particular spot—like the forts, the markets, or maybe a street food stall—stick with you?",
+      "User: I have a project called DayForge, a productivity application. | NYRA: DayForge, huh? Sounds like you’re trying to hammer out the chaos of daily life. What’s the core feature you’re most proud of so far?"
+    ],
+    "gold_rank": null
+  }
+]
